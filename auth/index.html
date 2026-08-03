@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Authentication - Django-Rest-Knox</title>
+    <title>Authentication - django-knox-ninja</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
@@ -30,7 +30,7 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
     <div class="wy-side-scroll">
       <div class="wy-side-nav-search">
-          <a href=".." class="icon icon-home"> Django-Rest-Knox
+          <a href=".." class="icon icon-home"> django-knox-ninja
         </a><div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
       <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
@@ -49,26 +49,20 @@
               </ul>
               <p class="caption"><span class="caption-text">API Guide</span></p>
               <ul class="current">
-                  <li class="toctree-l1"><a class="reference internal" href="../views/">Views</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../views/">Token services</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../urls/">URLs</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../urls/">Router</a>
                   </li>
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">Authentication</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#tokenauthentication">TokenAuthentication</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#global-usage-on-all-views">Global usage on all views</a>
+    <li class="toctree-l2"><a class="reference internal" href="#application-policy">Application policy</a>
     </li>
-        </ul>
+    <li class="toctree-l2"><a class="reference internal" href="#credential-authentication">Credential authentication</a>
     </li>
     </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../settings/">Settings</a>
                   </li>
-              </ul>
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="../changelog/">Changelog</a>
-                </li>
               </ul>
       </div>
     </div>
@@ -77,7 +71,7 @@
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
       <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="..">Django-Rest-Knox</a>
+          <a href="..">django-knox-ninja</a>
         
       </nav>
       <div class="wy-nav-content">
@@ -87,7 +81,7 @@
           <li class="breadcrumb-item">API Guide</li>
       <li class="breadcrumb-item active">Authentication</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/jazzband/django-rest-knox/edit/master/docs/auth.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/namongk/django-knox-ninja/edit/master/docs/auth.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -95,92 +89,42 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h1 id="authentication-knoxauth">Authentication <code>knox.auth</code></h1>
-<p>Knox provides one class to handle authentication.</p>
-<h2 id="tokenauthentication">TokenAuthentication</h2>
-<p>This works using <a href="https://www.django-rest-framework.org/api-guide/authentication/">DRF's authentication system</a>.</p>
-<p>Knox tokens should be generated using the provided views.
-Any <code>APIView</code> or <code>ViewSet</code> can be accessed using these tokens by adding <code>TokenAuthentication</code>
-to the View's <code>authentication_classes</code>.
-To authenticate, the <code>Authorization</code> header should be set on the request, with a
-value of the word <code>"Token"</code>, then a space, then the authentication token provided by
-<code>LoginView</code>.</p>
-<p>Example:</p>
-<pre><code class="language-python">from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-from rest_framework.views import APIView
+                <h1 id="authentication">Authentication</h1>
+<p>Use <code>KnoxAuth</code> on an API, router, or individual operation:</p>
+<pre><code class="language-python">from ninja import NinjaAPI
+from knox.auth import KnoxAuth
 
-from knox.auth import TokenAuthentication
-
-class ExampleView(APIView):
-    authentication_classes = (TokenAuthentication,)
-    permission_classes = (IsAuthenticated,)
-
-    def get(self, request, format=None):
-        content = {
-            'foo': 'bar'
-        }
-        return Response(content)
+api = NinjaAPI(auth=KnoxAuth())
 </code></pre>
-<p>Example auth header:</p>
-<pre><code class="language-javascript">Authorization: Token 9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b9836F45E23A345
+<p>Successful authentication sets:</p>
+<ul>
+<li><code>request.user</code> to the active Django user;</li>
+<li><code>request.auth</code> to the matching <code>AuthToken</code> instance;</li>
+<li><code>request._auth</code> to the same instance for migration convenience.</li>
+</ul>
+<p>The expected header is:</p>
+<pre><code class="language-http">Authorization: Token &lt;raw-token&gt;
 </code></pre>
-<p>Tokens expire after a preset time. See settings.</p>
-<h3 id="global-usage-on-all-views">Global usage on all views</h3>
-<p>You can activate TokenAuthentication on all your views by adding it to <code>REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"]</code>. </p>
-<p>If it is your only default authentication class, remember to overwrite knox's LoginView, otherwise it'll not work, since the login view will require a authentication token to generate a new token, rendering it unusable.</p>
-<p>For instance, you can authenticate users using Basic Authentication by simply overwriting knox's LoginView and setting BasicAuthentication as one of the acceptable authentication classes, as follows: </p>
-<p><strong>views.py:</strong></p>
-<pre><code class="language-python">from knox.views import LoginView as KnoxLoginView
-from rest_framework.authentication import BasicAuthentication
+<h2 id="application-policy">Application policy</h2>
+<p>Override <code>validate_request</code> for policy that should run after cryptographic and
+expiry validation:</p>
+<pre><code class="language-python">from knox.auth import AuthenticationFailed, KnoxAuth
 
-class LoginView(KnoxLoginView):
-    authentication_classes = [BasicAuthentication]
+
+class TenantKnoxAuth(KnoxAuth):
+    def validate_request(self, request, user, auth_token):
+        if user.tenant_id != request.tenant.id:
+            raise AuthenticationFailed(&quot;Tenant mismatch.&quot;)
 </code></pre>
-<p><strong>urls.py:</strong></p>
-<pre><code class="language-python">from knox import views as knox_views
-from yourapp.api.views import LoginView
-
-urlpatterns = [
-     path(r'login/', LoginView.as_view(), name='knox_login'),
-     path(r'logout/', knox_views.LogoutView.as_view(), name='knox_logout'),
-     path(r'logoutall/', knox_views.LogoutAllView.as_view(), name='knox_logoutall'),
-]
-</code></pre>
-<p>You can use any number of authentication classes if you want to be able to authenticate using different methods (eg.: Basic and JSON) in the same view. Just be sure not to set TokenAuthentication as your only authentication class on the login view.</p>
-<p>If you decide to use Token Authentication as your only authentication class, you can overwrite knox's login view as such:</p>
-<p><strong>views.py:</strong></p>
-<pre><code class="language-python">from django.contrib.auth import login
-
-from rest_framework import permissions
-from rest_framework.authtoken.serializers import AuthTokenSerializer
-from knox.views import LoginView as KnoxLoginView
-
-class LoginView(KnoxLoginView):
-    permission_classes = (permissions.AllowAny,)
-
-    def post(self, request, format=None):
-        serializer = AuthTokenSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data['user']
-        login(request, user)
-        return super(LoginView, self).post(request, format=None)
-</code></pre>
-<p><strong>urls.py:</strong></p>
-<pre><code class="language-python">from knox import views as knox_views
-from yourapp.api.views import LoginView
-
-urlpatterns = [
-     path(r'login/', LoginView.as_view(), name='knox_login'),
-     path(r'logout/', knox_views.LogoutView.as_view(), name='knox_logout'),
-     path(r'logoutall/', knox_views.LogoutAllView.as_view(), name='knox_logoutall'),
-]
-</code></pre>
+<h2 id="credential-authentication">Credential authentication</h2>
+<p><code>BasicAuthentication</code> validates Django credentials and is used by the default
+login route alongside Ninja's <code>SessionAuth</code>. A custom SSO or MFA flow can pass
+its own Ninja authentication object to <code>create_knox_router</code>.</p>
               
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../urls/" class="btn btn-neutral float-left" title="URLs"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../urls/" class="btn btn-neutral float-left" title="Router"><span class="icon icon-circle-arrow-left"></span> Previous</a>
         <a href="../settings/" class="btn btn-neutral float-right" title="Settings">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
@@ -204,7 +148,7 @@ urlpatterns = [
   <span class="rst-current-version" data-toggle="rst-current-version">
     
         <span>
-          <a href="https://github.com/jazzband/django-rest-knox" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+          <a href="https://github.com/namongk/django-knox-ninja" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
         </span>
     
     

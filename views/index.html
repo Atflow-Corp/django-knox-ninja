@@ -5,14 +5,14 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Views - Django-Rest-Knox</title>
+    <title>Token services - django-knox-ninja</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
     
       <script>
         // Current page data
-        var mkdocs_page_name = "Views";
+        var mkdocs_page_name = "Token services";
         var mkdocs_page_input_path = "views.md";
         var mkdocs_page_url = null;
       </script>
@@ -30,7 +30,7 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
     <div class="wy-side-scroll">
       <div class="wy-side-nav-search">
-          <a href=".." class="icon icon-home"> Django-Rest-Knox
+          <a href=".." class="icon icon-home"> django-knox-ninja
         </a><div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
       <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
@@ -49,26 +49,16 @@
               </ul>
               <p class="caption"><span class="caption-text">API Guide</span></p>
               <ul class="current">
-                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Views</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Token services</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#loginview">LoginView</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#logoutview">LogoutView</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#logoutallview">LogoutAllView</a>
-    </li>
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../urls/">URLs</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../urls/">Router</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../auth/">Authentication</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../settings/">Settings</a>
                   </li>
-              </ul>
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="../changelog/">Changelog</a>
-                </li>
               </ul>
       </div>
     </div>
@@ -77,7 +67,7 @@
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
       <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="..">Django-Rest-Knox</a>
+          <a href="..">django-knox-ninja</a>
         
       </nav>
       <div class="wy-nav-content">
@@ -85,9 +75,9 @@
   <ul class="wy-breadcrumbs">
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
           <li class="breadcrumb-item">API Guide</li>
-      <li class="breadcrumb-item active">Views</li>
+      <li class="breadcrumb-item active">Token services</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/jazzband/django-rest-knox/edit/master/docs/views.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/namongk/django-knox-ninja/edit/master/docs/views.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -95,87 +85,25 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h1 id="views-knoxviews">Views <code>knox.views</code></h1>
-<p>Knox provides three views that handle token management for you.</p>
-<h2 id="loginview">LoginView</h2>
-<p>This view accepts only a post request with an empty body.</p>
-<p>The LoginView accepts the same sort of authentication as your Rest Framework
-<code>DEFAULT_AUTHENTICATION_CLASSES</code> setting. If this is not set, it defaults to
-<code>(SessionAuthentication, BasicAuthentication)</code>.</p>
-<p>LoginView was designed to work well with Basic authentication, or similar
-schemes. If you would like to use a different authentication scheme to the
-default, you can extend this class to provide your own value for
-<code>authentication_classes</code></p>
-<p>It is possible to customize LoginView behaviour by overriding the following
-helper methods:
-- <code>get_context(self)</code>, to change the context passed to the <code>UserSerializer</code>
-- <code>get_token_ttl(self)</code>, to change the token ttl
-- <code>get_token_limit_per_user(self)</code>, to change the number of tokens available for a user
-- <code>get_user_serializer_class(self)</code>, to change the class used for serializing the user
-- <code>get_expiry_datetime_format(self)</code>, to change the datetime format used for expiry
-- <code>format_expiry_datetime(self, expiry)</code>, to format the expiry <code>datetime</code> object at your convenience
-- <code>create_token(self)</code>, to create the <code>AuthToken</code> instance at your convenience</p>
-<p>Finally, if none of these helper methods are sufficient, you can also override <code>get_post_response_data</code>
-to return a fully customized payload.</p>
-<pre><code class="language-python">...snip...
-    def get_post_response_data(self, request, token, instance):
-        UserSerializer = self.get_user_serializer_class()
+                <h1 id="token-services">Token services</h1>
+<p>Applications can issue and revoke tokens without using the bundled router.</p>
+<pre><code class="language-python">from knox.services import issue_token, revoke_all_tokens, revoke_token
 
-        data = {
-            'expiry': self.format_expiry_datetime(instance.expiry),
-            'token': token
-        }
-        if UserSerializer is not None:
-            data[&quot;user&quot;] = UserSerializer(
-                request.user,
-                context=self.get_context()
-            ).data
-        return data
-...snip...
+instance, raw_token = issue_token(user, request=request)
+revoke_token(instance, request=request)
+revoke_all_tokens(user, request=request)
 </code></pre>
-<hr />
-<p>When the endpoint authenticates a request, a json object will be returned
-containing the <code>token</code> key along with the actual value for the key by default.
-The success response also includes a <code>expiry</code> key with a timestamp for when
-the token expires.</p>
-<blockquote>
-<p><em>This is because <code>USER_SERIALIZER</code> setting is <code>None</code> by default.</em></p>
-</blockquote>
-<p>If you wish to return custom data upon successful authentication
-like <code>first_name</code>, <code>last_name</code>, and <code>username</code> then the included <code>UserSerializer</code>
-class can be used inside <code>REST_KNOX</code> settings by adding <code>knox.serializers.UserSerializer</code></p>
-<hr />
-<p>Obviously, if your app uses a custom user model that does not have these fields,
-a custom serializer must be used.</p>
-<h2 id="logoutview">LogoutView</h2>
-<p>This view accepts only a post request with an empty body.
-It responds to Knox Token Authentication. On a successful request,
-the token used to authenticate is deleted from the
-system and can no longer be used to authenticate.</p>
-<p>By default, this endpoint returns a HTTP 204 response on a successful request. To
-customize this behavior, you can override the <code>get_post_response</code> method, for example
-to include a body in the logout response and/or to modify the status code:</p>
-<pre><code class="language-python">...snip...
-    def get_post_response(self, request):
-        return Response({&quot;bye-bye&quot;: request.user.username}, status=200)
-...snip...
-</code></pre>
-<h2 id="logoutallview">LogoutAllView</h2>
-<p>This view accepts only a post request with an empty body. It responds to Knox Token
-Authentication.
-On a successful request, a HTTP 204 is returned and the token used to authenticate,
-and <em>all other tokens</em> registered to the same <code>User</code> account, are deleted from the
-system and can no longer be used to authenticate. The success response can be modified
-like the <code>LogoutView</code> by overriding the <code>get_post_response</code> method.</p>
-<p><strong>Note</strong> It is not recommended to alter the Logout views. They are designed
-specifically for token management, and to respond to Knox authentication.
-Modified forms of the class may cause unpredictable results.</p>
+<p><code>issue_token</code> applies <code>TOKEN_LIMIT_PER_USER</code> and emits Django's
+<code>user_logged_in</code> signal. Revocation emits <code>user_logged_out</code>.</p>
+<p><code>AuthToken.objects.create(user=user)</code> remains available and retains the
+upstream Knox return value of <code>(instance, raw_token)</code>. Use the service when
+token limits and login signals are required.</p>
               
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
         <a href="../installation/" class="btn btn-neutral float-left" title="Installation"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../urls/" class="btn btn-neutral float-right" title="URLs">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../urls/" class="btn btn-neutral float-right" title="Router">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -198,7 +126,7 @@ Modified forms of the class may cause unpredictable results.</p>
   <span class="rst-current-version" data-toggle="rst-current-version">
     
         <span>
-          <a href="https://github.com/jazzband/django-rest-knox" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+          <a href="https://github.com/namongk/django-knox-ninja" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
         </span>
     
     

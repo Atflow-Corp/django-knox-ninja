@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Installation - Django-Rest-Knox</title>
+    <title>Installation - django-knox-ninja</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
@@ -30,7 +30,7 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
     <div class="wy-side-scroll">
       <div class="wy-side-nav-search">
-          <a href=".." class="icon icon-home"> Django-Rest-Knox
+          <a href=".." class="icon icon-home"> django-knox-ninja
         </a><div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
       <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
@@ -46,29 +46,21 @@
               <ul class="current">
                 <li class="toctree-l1 current"><a class="reference internal current" href="#">Installation</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#requirements">Requirements</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#installing-knox">Installing Knox</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#setup-knox">Setup knox</a>
+    <li class="toctree-l2"><a class="reference internal" href="#migrating-from-django-rest-knox">Migrating from django-rest-knox</a>
     </li>
     </ul>
                 </li>
               </ul>
               <p class="caption"><span class="caption-text">API Guide</span></p>
               <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../views/">Views</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../views/">Token services</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../urls/">URLs</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../urls/">Router</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../auth/">Authentication</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../settings/">Settings</a>
                   </li>
-              </ul>
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="../changelog/">Changelog</a>
-                </li>
               </ul>
       </div>
     </div>
@@ -77,7 +69,7 @@
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
       <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="..">Django-Rest-Knox</a>
+          <a href="..">django-knox-ninja</a>
         
       </nav>
       <div class="wy-nav-content">
@@ -86,7 +78,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Installation</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/jazzband/django-rest-knox/edit/master/docs/installation.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/namongk/django-knox-ninja/edit/master/docs/installation.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -95,53 +87,35 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="installation">Installation</h1>
-<h2 id="requirements">Requirements</h2>
-<p>Knox depends on pythons internal library <code>hashlib</code> to provide bindings to <code>OpenSSL</code> or uses
-an internal implementation of hashing algorithms for token generation.</p>
-<h2 id="installing-knox">Installing Knox</h2>
-<p>Knox should be installed with pip</p>
-<pre><code class="language-bash">pip install django-rest-knox
+<pre><code class="language-bash">pip install django-knox-ninja
 </code></pre>
-<h2 id="setup-knox">Setup knox</h2>
-<ul>
-<li>Add <code>rest_framework</code> and <code>knox</code> to your <code>INSTALLED_APPS</code>, remove
-<code>rest_framework.authtoken</code> if you were using it.</li>
-</ul>
-<pre><code class="language-python">INSTALLED_APPS = (
-  ...
-  'rest_framework',
-  'knox',
-  ...
-)
+<pre><code class="language-python">INSTALLED_APPS = [
+    # ...
+    &quot;knox&quot;,
+]
 </code></pre>
-<ul>
-<li>Make knox's TokenAuthentication your default authentication class
-for django-rest-framework:</li>
-</ul>
-<pre><code class="language-python">REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': ('knox.auth.TokenAuthentication',),
-    ...
-}
-</code></pre>
-<ul>
-<li>
-<p>Add the <a href="../urls/#urls-knoxurls">knox url patterns</a> to your project.</p>
-</li>
-<li>
-<p>If you set TokenAuthentication as the only default authentication class on the second step, <a href="../auth/#global-usage-on-all-views">override knox's LoginView</a> to accept another authentication method and use it instead of knox's default login view.</p>
-</li>
-<li>
-<p>Apply the migrations for the models.</p>
-</li>
-</ul>
 <pre><code class="language-bash">python manage.py migrate
 </code></pre>
+<h2 id="migrating-from-django-rest-knox">Migrating from django-rest-knox</h2>
+<p>Remove <code>django-rest-knox</code> before installing this package because both
+distributions expose the <code>knox</code> Python module. No Knox schema migration is
+introduced by the fork.</p>
+<p>Replace the old Django URL include:</p>
+<pre><code class="language-python">path(&quot;api/auth/&quot;, include(&quot;knox.urls&quot;))
+</code></pre>
+<p>with a Ninja router:</p>
+<pre><code class="language-python">from knox.urls import router as knox_router
+
+api.add_router(&quot;auth/&quot;, knox_router)
+</code></pre>
+<p>Existing applications should verify authentication against a database copy
+before deploying the package replacement.</p>
               
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
         <a href=".." class="btn btn-neutral float-left" title="Home"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../views/" class="btn btn-neutral float-right" title="Views">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../views/" class="btn btn-neutral float-right" title="Token services">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -164,7 +138,7 @@ for django-rest-framework:</li>
   <span class="rst-current-version" data-toggle="rst-current-version">
     
         <span>
-          <a href="https://github.com/jazzband/django-rest-knox" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+          <a href="https://github.com/namongk/django-knox-ninja" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
         </span>
     
     

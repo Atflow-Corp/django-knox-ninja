@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Changelog - Django-Rest-Knox</title>
+    <title>Changelog - django-knox-ninja</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
@@ -30,7 +30,7 @@
     <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
     <div class="wy-side-scroll">
       <div class="wy-side-nav-search">
-          <a href=".." class="icon icon-home"> Django-Rest-Knox
+          <a href=".." class="icon icon-home"> django-knox-ninja
         </a><div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
       <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
@@ -49,20 +49,14 @@
               </ul>
               <p class="caption"><span class="caption-text">API Guide</span></p>
               <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../views/">Views</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../views/">Token services</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../urls/">URLs</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../urls/">Router</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../auth/">Authentication</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../settings/">Settings</a>
                   </li>
-              </ul>
-              <ul class="current">
-                <li class="toctree-l1 current"><a class="reference internal current" href="#">Changelog</a>
-    <ul class="current">
-    </ul>
-                </li>
               </ul>
       </div>
     </div>
@@ -71,7 +65,7 @@
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
       <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="..">Django-Rest-Knox</a>
+          <a href="..">django-knox-ninja</a>
         
       </nav>
       <div class="wy-nav-content">
@@ -80,7 +74,7 @@
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
       <li class="breadcrumb-item active">Changelog</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/jazzband/django-rest-knox/edit/master/docs/changelog.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/namongk/django-knox-ninja/edit/master/docs/changelog.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -88,7 +82,16 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h2 id="510">5.1.0</h2>
+                <h2 id="010">0.1.0</h2>
+<ul>
+<li>Fork django-rest-knox 5.1.0 as <code>django-knox-ninja</code>.</li>
+<li>Replace the DRF authentication class with Django Ninja <code>APIKeyHeader</code> auth.</li>
+<li>Replace DRF views and URL patterns with a reusable Django Ninja router.</li>
+<li>Remove the runtime <code>djangorestframework</code> dependency.</li>
+<li>Add <code>NINJA_KNOX</code> settings while retaining <code>REST_KNOX</code> compatibility.</li>
+<li>Preserve the <code>knox</code> app, token model, table, crypto, signals, and migrations.</li>
+</ul>
+<h2 id="510">5.1.0</h2>
 <ul>
 <li>Drop support for Python 3.8 and 3.9</li>
 <li>Migrate packaging to <code>pyproject.toml</code> (PEP 621); drop <code>setup.py</code></li>
@@ -297,9 +300,6 @@ to fit these new changes.</p>
               
             </div>
           </div><footer>
-    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../settings/" class="btn btn-neutral float-left" title="Settings"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-    </div>
 
   <hr/>
 
@@ -321,11 +321,9 @@ to fit these new changes.</p>
   <span class="rst-current-version" data-toggle="rst-current-version">
     
         <span>
-          <a href="https://github.com/jazzband/django-rest-knox" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+          <a href="https://github.com/namongk/django-knox-ninja" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
         </span>
     
-    
-      <span><a href="../settings/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
   </span>
