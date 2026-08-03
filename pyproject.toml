@@ -36,10 +36,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/namongk/django-knox-ninja"
-Repository = "https://github.com/namongk/django-knox-ninja"
+Homepage = "https://github.com/Atflow-Corp/django-knox-ninja"
+Repository = "https://github.com/Atflow-Corp/django-knox-ninja"
 Upstream = "https://github.com/jazzband/django-rest-knox"
-Changelog = "https://github.com/namongk/django-knox-ninja/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/Atflow-Corp/django-knox-ninja/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = [
@@ -75,4 +75,3 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
-

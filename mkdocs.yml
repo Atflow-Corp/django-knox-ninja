@@ -1,5 +1,5 @@
 site_name: django-knox-ninja
-repo_url: https://github.com/namongk/django-knox-ninja
+repo_url: https://github.com/Atflow-Corp/django-knox-ninja
 theme: readthedocs
 nav:
   - Home: 'index.md'
