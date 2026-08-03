@@ -1,28 +1,31 @@
-#URLS `knox.urls`
-Knox provides a url config ready with its three default views routed.
+# Router
 
-This can easily be included in your url config:
-
-```python
-urlpatterns = [
-  #...snip...
-  path(r'api/auth/', include('knox.urls'))
-  #...snip...
-]
-```
-**Note** It is important to use the string syntax and not try to import `knox.urls`,
-as the reference to the `User` model will cause the app to fail at import time.
-
-The views would then accessible as:
-
-- `/api/auth/login` -> `LoginView`
-- `/api/auth/logout` -> `LogoutView`
-- `/api/auth/logoutall` -> `LogoutAllView`
-
-they can also be looked up by name:
+Mount the default router:
 
 ```python
-reverse('knox_login')
-reverse('knox_logout')
-reverse('knox_logoutall')
+from knox.urls import router as knox_router
+
+api.add_router("auth/", knox_router)
 ```
+
+Or create an isolated router with custom authentication:
+
+```python
+from knox.auth import KnoxAuth
+from knox.urls import create_knox_router
+
+router = create_knox_router(
+    login_auth=MyLoginAuth(),
+    token_auth=KnoxAuth(),
+    tags=["Authentication"],
+)
+api.add_router("auth/", router)
+```
+
+Routes are relative to the mount point:
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `login/` | Issue a new token |
+| POST | `logout/` | Revoke the current token |
+| POST | `logoutall/` | Revoke all tokens belonging to the user |

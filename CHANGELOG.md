@@ -1,3 +1,11 @@
+## 0.1.0
+- Fork django-rest-knox 5.1.0 as `django-knox-ninja`.
+- Replace the DRF authentication class with Django Ninja `APIKeyHeader` auth.
+- Replace DRF views and URL patterns with a reusable Django Ninja router.
+- Remove the runtime `djangorestframework` dependency.
+- Add `NINJA_KNOX` settings while retaining `REST_KNOX` compatibility.
+- Preserve the `knox` app, token model, table, crypto, signals, and migrations.
+
 ## 5.1.0
 - Drop support for Python 3.8 and 3.9
 - Migrate packaging to `pyproject.toml` (PEP 621); drop `setup.py`

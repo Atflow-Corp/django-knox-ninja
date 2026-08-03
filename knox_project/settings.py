@@ -1,6 +1,4 @@
-"""
-Test project for Django REST Knox
-"""
+"""Test project for django-knox-ninja."""
 
 from pathlib import Path
 
@@ -17,7 +15,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "rest_framework",
     "knox",
 ]
 
@@ -73,11 +70,4 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Django REST Knox settings
-REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.BasicAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
-        "knox.auth.TokenAuthentication",
-    ]
-}
+NINJA_KNOX = {}

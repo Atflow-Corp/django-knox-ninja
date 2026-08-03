@@ -3,15 +3,15 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "django-rest-knox"
-description = "Authentication for django rest framework"
+name = "django-knox-ninja"
+description = "Knox-compatible token authentication for Django Ninja"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
     { name = "James McMahon", email = "james1345@googlemail.com" },
 ]
-keywords = ["django", "rest", "authentication", "login"]
+keywords = ["django", "ninja", "knox", "authentication", "token"]
 dynamic = ["version"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -32,13 +32,20 @@ classifiers = [
 ]
 dependencies = [
     "django>=4.2",
-    "djangorestframework>=3.14",
+    "django-ninja>=1.4",
 ]
 
 [project.urls]
-Homepage = "https://github.com/jazzband/django-rest-knox"
-Documentation = "https://jazzband.co/projects/django-rest-knox"
-Changelog = "https://github.com/jazzband/django-rest-knox/blob/master/CHANGELOG.md"
+Homepage = "https://github.com/namongk/django-knox-ninja"
+Repository = "https://github.com/namongk/django-knox-ninja"
+Upstream = "https://github.com/jazzband/django-rest-knox"
+Changelog = "https://github.com/namongk/django-knox-ninja/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+test = [
+    "coverage",
+    "freezegun",
+]
 
 [tool.setuptools]
 include-package-data = true
@@ -62,4 +69,10 @@ exclude_lines = [
     "if __name__ == .__main__.:",
 ]
 
+[tool.ruff]
+line-length = 90
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
 

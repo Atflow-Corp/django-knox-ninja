@@ -1,113 +1,63 @@
-from django.contrib.auth.signals import user_logged_in, user_logged_out
-from django.db.models import Q
-from django.utils import timezone
-from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
-from rest_framework.serializers import DateTimeField
-from rest_framework.settings import api_settings
-from rest_framework.views import APIView
+from django.http import HttpResponse
+from ninja.errors import HttpError
 
-from knox.auth import TokenAuthentication
-from knox.models import get_token_model
+from knox.services import (
+    TokenLimitExceeded,
+    issue_token,
+    revoke_all_tokens,
+    revoke_token,
+)
 from knox.settings import knox_settings
 
 
-class LoginView(APIView):
-    authentication_classes = api_settings.DEFAULT_AUTHENTICATION_CLASSES
-    permission_classes = (IsAuthenticated,)
-
-    def get_context(self):
-        return {'request': self.request, 'format': self.format_kwarg, 'view': self}
-
-    def get_token_ttl(self):
-        return knox_settings.TOKEN_TTL
-
-    def get_token_prefix(self):
-        return knox_settings.TOKEN_PREFIX
-
-    def get_token_limit_per_user(self):
-        return knox_settings.TOKEN_LIMIT_PER_USER
-
-    def get_user_serializer_class(self):
-        return knox_settings.USER_SERIALIZER
-
-    def get_expiry_datetime_format(self):
-        return knox_settings.EXPIRY_DATETIME_FORMAT
-
-    def format_expiry_datetime(self, expiry):
-        datetime_format = self.get_expiry_datetime_format()
-        return DateTimeField(format=datetime_format).to_representation(expiry)
-
-    def create_token(self):
-        token_prefix = self.get_token_prefix()
-        return get_token_model().objects.create(
-            user=self.request.user, expiry=self.get_token_ttl(), prefix=token_prefix
-        )
-
-    def get_post_response_data(self, request, token, instance):
-        UserSerializer = self.get_user_serializer_class()
-
-        data = {
-            'expiry': self.format_expiry_datetime(instance.expiry),
-            'token': token
-        }
-        if UserSerializer is not None:
-            data["user"] = UserSerializer(
-                request.user,
-                context=self.get_context()
-            ).data
-        return data
-
-    def get_post_response(self, request, token, instance):
-        data = self.get_post_response_data(request, token, instance)
-        return Response(data)
-
-    def post(self, request, format=None):
-        token_limit_per_user = self.get_token_limit_per_user()
-        if token_limit_per_user is not None:
-            now = timezone.now()
-            token = request.user.auth_token_set.filter(
-                Q(expiry__gt=now) | Q(expiry__isnull=True)
-            )
-            if token.count() >= token_limit_per_user:
-                return Response(
-                    {"error": "Maximum amount of tokens allowed per user exceeded."},
-                    status=status.HTTP_403_FORBIDDEN
-                )
-        instance, token = self.create_token()
-        user_logged_in.send(sender=request.user.__class__,
-                            request=request, user=request.user)
-        return self.get_post_response(request, token, instance)
+def format_expiry_datetime(expiry):
+    if expiry is None:
+        return None
+    output_format = knox_settings.EXPIRY_DATETIME_FORMAT
+    if output_format in {None, "iso-8601"}:
+        return expiry.isoformat().replace("+00:00", "Z")
+    return expiry.strftime(output_format)
 
 
-class LogoutView(APIView):
-    authentication_classes = (TokenAuthentication,)
-    permission_classes = (IsAuthenticated,)
+def serialize_user(user, request):
+    serializer = knox_settings.USER_SERIALIZER
+    if serializer is None:
+        return None
+    try:
+        result = serializer(user, context={"request": request})
+    except TypeError:
+        result = serializer(user)
+    if hasattr(result, "data"):
+        return result.data
+    if hasattr(result, "model_dump"):
+        return result.model_dump(mode="json")
+    return result
 
-    def get_post_response(self, request):
-        return Response(None, status=status.HTTP_204_NO_CONTENT)
 
-    def post(self, request, format=None):
-        request._auth.delete()
-        user_logged_out.send(sender=request.user.__class__,
-                             request=request, user=request.user)
-        return self.get_post_response(request)
+def login(request):
+    user = request.user
+    if not user.is_authenticated:
+        raise HttpError(401, "Unauthorized")
+    try:
+        instance, token = issue_token(user, request=request)
+    except TokenLimitExceeded as exc:
+        raise HttpError(403, str(exc))
+
+    data = {
+        "expiry": format_expiry_datetime(instance.expiry),
+        "token": token,
+    }
+    serialized_user = serialize_user(user, request)
+    if serialized_user is not None:
+        data["user"] = serialized_user
+    return data
 
 
-class LogoutAllView(APIView):
-    '''
-    Log the user out of all sessions
-    I.E. deletes all auth tokens for the user
-    '''
-    authentication_classes = (TokenAuthentication,)
-    permission_classes = (IsAuthenticated,)
+def logout(request):
+    revoke_token(request.auth, request=request)
+    return HttpResponse(status=204)
 
-    def get_post_response(self, request):
-        return Response(None, status=status.HTTP_204_NO_CONTENT)
 
-    def post(self, request, format=None):
-        request.user.auth_token_set.all().delete()
-        user_logged_out.send(sender=request.user.__class__,
-                             request=request, user=request.user)
-        return self.get_post_response(request)
+def logout_all(request):
+    revoke_all_tokens(request.user, request=request)
+    return HttpResponse(status=204)
