@@ -1,5 +1,11 @@
 # Installation
 
+## Requirements
+
+- Python 3.11+
+- Django 5.2+
+- Django Ninja 1.4+
+
 ```bash
 pip install django-knox-ninja
 ```

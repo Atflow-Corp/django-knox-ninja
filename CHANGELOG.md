@@ -1,3 +1,12 @@
+## Unreleased
+- Sync with upstream django-rest-knox 6.0.0 (now maintained by Django Commons).
+- Drop support for Python 3.10, Django 4.2 and Django 5.0.
+- Add support for Python 3.15 and Django 6.1.
+- Require Python 3.11+ and Django 5.2+.
+- Replace isort with `ruff` linting and formatting, enforced in CI.
+- Set up `mypy` type checking of the `knox` package with `django-stubs`, enforced in CI.
+- Add `requirements-dev.txt` pinning the development tools.
+
 ## 0.1.0
 - Fork django-rest-knox 5.1.0 as `django-knox-ninja`.
 - Replace the DRF authentication class with Django Ninja `APIKeyHeader` auth.

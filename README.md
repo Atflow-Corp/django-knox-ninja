@@ -5,8 +5,9 @@ Knox-compatible, database-backed token authentication for
 dependency.
 
 This project is a framework-port fork of
-[Jazzband's django-rest-knox](https://github.com/jazzband/django-rest-knox),
-based on release 5.1.0. It preserves the `knox` Django app, token model,
+[django-rest-knox](https://github.com/django-commons/django-rest-knox)
+(now maintained by Django Commons),
+forked from release 5.1.0 and synced with 6.0.0. It preserves the `knox` Django app, token model,
 cryptography, settings, and migrations while replacing the DRF authentication
 and views with Django Ninja security classes and routers.
 
@@ -22,6 +23,8 @@ and views with Django Ninja security classes and routers.
 - Generates a Django Ninja OpenAPI security scheme.
 
 ## Installation
+
+Requires Python 3.11+, Django 5.2+, and Django Ninja 1.4+.
 
 ```bash
 pip install django-knox-ninja
@@ -128,6 +131,19 @@ from knox.services import issue_token, revoke_all_tokens, revoke_token
 instance, raw_token = issue_token(user, request=request)
 revoke_token(instance, request=request)
 revoke_all_tokens(user, request=request)
+```
+
+## Development
+
+All development tools (ruff, mypy with django-stubs, tox, mkdocs) are pinned in
+`requirements-dev.txt`, which CI also installs:
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+ruff format --check .
+mypy knox
+tox
 ```
 
 ## Security and compatibility
