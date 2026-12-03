@@ -82,7 +82,17 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h2 id="010">0.1.0</h2>
+                <h2 id="unreleased">Unreleased</h2>
+<ul>
+<li>Sync with upstream django-rest-knox 6.0.0 (now maintained by Django Commons).</li>
+<li>Drop support for Python 3.10, Django 4.2 and Django 5.0.</li>
+<li>Add support for Python 3.15 and Django 6.1.</li>
+<li>Require Python 3.11+ and Django 5.2+.</li>
+<li>Replace isort with <code>ruff</code> linting and formatting, enforced in CI.</li>
+<li>Set up <code>mypy</code> type checking of the <code>knox</code> package with <code>django-stubs</code>, enforced in CI.</li>
+<li>Add <code>requirements-dev.txt</code> pinning the development tools.</li>
+</ul>
+<h2 id="010">0.1.0</h2>
 <ul>
 <li>Fork django-rest-knox 5.1.0 as <code>django-knox-ninja</code>.</li>
 <li>Replace the DRF authentication class with Django Ninja <code>APIKeyHeader</code> auth.</li>
