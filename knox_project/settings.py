@@ -70,4 +70,4 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-NINJA_KNOX = {}
+NINJA_KNOX: dict[str, object] = {}

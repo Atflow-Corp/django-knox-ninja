@@ -74,9 +74,7 @@ class LoginRouterTestCase(BaseTestCase):
             response = self.login()
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.json()["user"][self.user.USERNAME_FIELD], self.username
-        )
+        self.assertEqual(response.json()["user"][self.user.USERNAME_FIELD], self.username)
 
     def test_custom_expiry_format_is_preserved(self):
         output_format = "%H:%M %d/%m/%y"
@@ -153,9 +151,7 @@ class TokenProtectedRouterTestCase(BaseTestCase):
         self.assertEqual(response.status_code, 204)
         self.assertEqual(AuthToken.objects.count(), 1)
         self.assertTrue(AuthToken.objects.filter(pk=other_instance.pk).exists())
-        self.assertEqual(
-            self.client.get(ROOT_URL, **self.header(other)).status_code, 200
-        )
+        self.assertEqual(self.client.get(ROOT_URL, **self.header(other)).status_code, 200)
 
     def test_logout_all_deletes_only_current_users_tokens(self):
         _, current = AuthToken.objects.create(user=self.user)
